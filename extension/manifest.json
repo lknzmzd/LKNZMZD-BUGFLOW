@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "LKNZMZD BugFlow",
+  "description": "Capture and annotate a website bug, review limited diagnostics and file a GitHub issue from one local workspace.",
+  "version": "1.1.0",
+  "minimum_chrome_version": "120",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "optional_host_permissions": [
+    "https://api.github.com/*",
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Report a bug with BugFlow"
+  },
+  "icons": {
+    "16": "assets/16.png",
+    "32": "assets/32.png",
+    "48": "assets/48.png",
+    "128": "assets/128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src https://api.github.com http://127.0.0.1:* http://localhost:*; object-src 'none'; base-uri 'none'; form-action 'none'"
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "externally_connectable": {
+    "matches": [
+      "https://bugflow.lknzmzd.com/*",
+      "https://*.pages.dev/*",
+      "https://*.workers.dev/*"
+    ]
+  }
+}
