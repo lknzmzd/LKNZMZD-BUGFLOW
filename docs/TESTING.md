@@ -6,7 +6,9 @@ The packaged UI was exercised in headless Chromium 141. The Node suite covers 16
 
 The Playwright smoke suite opens the offline demo, checks horizontal layout at six widths between 360 and 1440 pixels, uses the six annotation tools, and exercises undo, redo, steps, saved masks, diagnostics, draft deletion, four downloads and a simulated issue. It then loads the production popup and editor with Chrome API test doubles. The inspector runs against a separate fixture page with a visible input and an actual browser screenshot. Tests check masked pixels, handoff cleanup, public repository selection, issue-only mode and recovery after an image commit followed by a failed issue request.
 
-The test environment could run headless Chromium but could not start a full Chrome profile. The extension was not installed in a real profile. Chrome permission prompts and native tab capture still need a live check. GitHub and Control Center responses were simulated against their API contracts. No live issue, image commit or repository change was made.
+The local smoke suite used headless Chromium and mocked extension APIs. The [GitHub Actions verification job](https://github.com/lknzmzd/LKNZMZD-BUGFLOW/actions/runs/50668452295/job/156346808137) also passed the full Chromium profile test on Ubuntu 24.04. It installed the unpacked package and exercised the service worker, popup, editor, IndexedDB drafts and real external messaging. A test fixture set the paired origin in extension storage. The messaging checks rejected an unpaired request and a capture request, then opened the draft list for the paired website.
+
+Live toolbar tab capture, the pairing click, host permission prompts and authenticated writes still need a user-profile check. GitHub issue and Control Center API responses were simulated. No live issue or image commit was created. Cloudflare’s dry run verifies configuration only. A green run can include a skipped deployment if the two deployment secrets are missing. Check the production deployment step before sharing a site address.
 
 ## Manual release checks
 
