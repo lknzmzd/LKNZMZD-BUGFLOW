@@ -1,3 +1,12 @@
+import {
+  release,
+  buildRecord,
+  guide,
+  missing,
+  missingStyles,
+  reportTools,
+  verify,
+} from "./pages.js";
 import { build } from "esbuild";
 import { marked } from "marked";
 import { zipSync } from "fflate";
@@ -14,6 +23,7 @@ import { top, foot, home } from "../web/home.js";
 const read = (name) => readFile(name, "utf8");
 const ver = JSON.parse(await read("package.json")).version;
 const prefix = "LKNZMZD-BugFlow-" + ver + "-";
+const webPrefix = "LKNZMZD-BugFlow-" + release + "-";
 export async function zip(dir) {
   const list = await readdir(dir, { recursive: true, withFileTypes: true });
   const assets = {};
@@ -40,24 +50,30 @@ await writeFile("site/downloads/" + prefix + "Chrome.zip", ext);
 await writeFile("dist/" + prefix + "Chrome.zip", ext);
 const head = (title, css) =>
   `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="bugflow-hub" content="1"><meta name="description" content="Annotate screenshots, document reproduction steps and prepare clear GitHub issues with LKNZMZD BugFlow."><title>${title} · LKNZMZD BugFlow</title><link rel="icon" href="/assets/48.png"><link rel="stylesheet" href="/${css}.css"></head><body>`;
+const footer = foot.replace(
+  "<span>Version " + ver + "</span>",
+  "<span>Web " + release + " · Chrome " + ver + "</span>",
+);
 const page = (title, body) =>
-  head(title, "hub") + top + body + foot + "</body></html>";
+  head(title, "hub") + top + body + footer + "</body></html>";
 await writeFile(
   "site/index.html",
   page("Website bug reports", home + '<script src="/home.js"></script>'),
 );
 await writeFile(
   "site/404.html",
-  page(
-    "Page missing",
-    '<main class="doc lim"><h1>Page not found</h1><a href="/">Return to BugFlow</a></main>',
+  page("Page missing", missing).replace(
+    "</head>",
+    '<link rel="stylesheet" href="/missing.css"></head>',
   ),
 );
-for (const [folder, file, title] of [
-  ["guide", "CLOUDFLARE", "Cloudflare deployment"],
-  ["privacy", "PRIVACY", "Privacy"],
+await writeFile("site/missing.css", missingStyles);
+await writeFile("site/missing.js", "(" + reportTools.toString() + ")();\n");
+await writeFile("site/health.json", buildRecord(ver));
+for (const [folder, body, title] of [
+  ["guide", guide, "Cloudflare deployment"],
+  ["privacy", marked.parse(await read("docs/PRIVACY.md")), "Privacy"],
 ]) {
-  const body = marked.parse(await read("docs/" + file + ".md"));
   await writeFile(
     "site/" + folder + "/index.html",
     page(title, '<main class="doc lim">' + body + "</main>"),
@@ -68,13 +84,13 @@ for (const [folder, file, title] of [
       "",
     );
     await writeFile(
-      "dist/" + prefix + "Cloudflare-Guide.html",
+      "dist/" + webPrefix + "Cloudflare-Guide.html",
       head(title, "hub").replace(
         '<link rel="icon" href="/assets/48.png"><link rel="stylesheet" href="/hub.css">',
         "<style>" + css + "body{font-family:Arial,sans-serif}</style>",
       ) +
         '<main class="doc lim">' +
-        body +
+        body.replaceAll('href="/', 'href="https://bugflow.lknzmzd.com/') +
         "</main></body></html>",
     );
   }
@@ -110,4 +126,5 @@ for (const [source, output] of [
     format: "iife",
   });
 }
-await writeFile("dist/" + prefix + "Cloudflare.zip", await zip("site"));
+verify(ver);
+await writeFile("dist/" + webPrefix + "Cloudflare.zip", await zip("site"));
