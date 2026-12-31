@@ -58,7 +58,7 @@ const page = (title, body) =>
   head(title, "hub") + top + body + footer + "</body></html>";
 await writeFile(
   "site/index.html",
-  page("Website bug reports", home + '<script src="/home.js"></script>'),
+  lknzmzdPublicSeo(page("Website bug reports", home + '<script src="/home.js"></script>')),
 );
 await writeFile(
   "site/404.html",
@@ -126,5 +126,17 @@ for (const [source, output] of [
     format: "iife",
   });
 }
+await writeFile('site/robots.txt', "User-agent: *\nAllow: /\nSitemap: https://bugflow.lknzmzd.com/sitemap.xml\n");
+await writeFile('site/sitemap.xml', "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url><loc>https://bugflow.lknzmzd.com/</loc></url>\n</urlset>\n");
 verify(ver);
 await writeFile("dist/" + webPrefix + "Cloudflare.zip", await zip("site"));
+
+
+// Public homepage metadata; never applied to demo, private, or workspace routes.
+function lknzmzdPublicSeo(html) {
+  const head = html.split(/<\/head>/i)[0];
+  const tags = [["name","author","Ilkin Azimzade"],["name","description","Annotate screenshots and record the steps that reproduce a bug. A LKNZMZD project by Ilkin Azimzade."],["property","og:type","website"],["property","og:site_name","LKNZMZD"],["property","og:title","LKNZMZD BugFlow"],["property","og:description","Annotate screenshots and record the steps that reproduce a bug. A LKNZMZD project by Ilkin Azimzade."],["property","og:url","https://bugflow.lknzmzd.com/"],["name","twitter:card","summary"],["name","twitter:title","LKNZMZD BugFlow"],["name","twitter:description","Annotate screenshots and record the steps that reproduce a bug. A LKNZMZD project by Ilkin Azimzade."]];
+  const additions = tags.filter(([key, name]) => !new RegExp('\\b' + key + '\\s*=\\s*["\\\']' + name + '["\\\']', 'i').test(head)).map(([key, name, value]) => '<meta ' + key + '="' + name + '" content="' + value + '">');
+  if (!/\brel\s*=\s*["']canonical["']/i.test(head)) additions.push("<link rel=\"canonical\" href=\"https://bugflow.lknzmzd.com/\">");
+  return html.replace(/<\/head>/i, () => additions.join('\n') + '\n</head>');
+}
